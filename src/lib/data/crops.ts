@@ -81,4 +81,12 @@ export const CROPS: Crop[] = [
     laborIntensity: 0.85,
     source: RDA,
   },
+  {
+    id: "rose",
+    name: "장미(시설)",
+    category: "화훼",
+    incomePer10a: 1383,
+    laborIntensity: 0.9,
+    source: RDA,
+  },
 ];

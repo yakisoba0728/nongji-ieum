@@ -34,7 +34,7 @@ export interface Crop {
   id: string;
   name: string;
   /** 재배 유형 */
-  category: "식량" | "노지채소" | "과수" | "시설채소" | "특용";
+  category: "식량" | "노지채소" | "과수" | "시설채소" | "화훼" | "특용";
   /** 10a(1,000㎡)당 연 소득 (만원) — 총수입 - 경영비 */
   incomePer10a: number;
   /** 10a당 총수입 (만원) — 공개된 작목만 기재(선택) */
