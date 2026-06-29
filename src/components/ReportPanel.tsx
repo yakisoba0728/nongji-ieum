@@ -23,7 +23,7 @@ export function ReportPanel({ input }: { input: ReportInput }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       });
-      if (!res.ok || !res.body) throw new Error("리포트 생성에 실패했습니다.");
+      if (!res.ok || !res.body) throw new Error("소견 작성에 실패했어요.");
       setSource(
         (res.headers.get("x-report-source") as "llm" | "template") ??
           "template",
@@ -39,61 +39,59 @@ export function ReportPanel({ input }: { input: ReportInput }) {
       }
       setDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "오류가 발생했습니다.");
+      setError(e instanceof Error ? e.message : "오류가 발생했어요.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <section className="reg cadastral p-5 sm:p-6">
-      <div className="flex items-end justify-between border-b border-line pb-2">
-        <div>
-          <p className="eyebrow text-field">제4절</p>
-          <h2 className="font-display mt-0.5 text-lg font-bold text-ink">
-            상담 소견
-          </h2>
-        </div>
+    <section className="rounded-2xl border border-line bg-surface p-5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-[15px] font-bold text-ink">맞춤 상담 소견</h2>
         {source && (
           <span
-            className={`data rounded-[3px] border px-1.5 py-0.5 text-[10px] ${
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
               source === "llm"
-                ? "border-seal/40 bg-seal/10 text-seal"
-                : "border-line bg-surface-sunk text-ink-soft"
+                ? "bg-accent-tint text-accent"
+                : "bg-sunk text-soft"
             }`}
           >
-            {source === "llm" ? "AI 작성" : "표준 양식"}
+            {source === "llm" ? "AI 작성" : "기본 양식"}
           </span>
         )}
       </div>
+      <p className="mt-0.5 text-[12px] text-faint">
+        내 농가 상황에 맞는 경영·승계 방향을 글로 정리해 드려요
+      </p>
 
       {!text && !loading && (
         <button
           onClick={generate}
-          className="mt-4 w-full rounded-[3px] bg-field py-3 text-sm font-semibold text-surface transition hover:bg-field-bright"
+          className="mt-3.5 w-full rounded-2xl bg-ink py-3.5 text-[15px] font-bold text-white transition active:opacity-90"
         >
-          내 농가 상황에 맞는 소견 받기
+          소견 받기
         </button>
       )}
 
       {loading && !text && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-ink-faint">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-field" />
+        <div className="mt-4 flex items-center gap-2 text-sm text-faint">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
           소견을 작성하는 중…
         </div>
       )}
 
       {text && (
-        <div className="reg-sunk mt-4 p-4">
+        <div className="mt-4 rounded-xl bg-sunk p-4">
           <Markdown text={text} />
           {loading && (
-            <span className="ml-0.5 inline-block h-3.5 w-[2px] animate-pulse bg-field align-middle" />
+            <span className="ml-0.5 inline-block h-3.5 w-[2px] animate-pulse bg-primary align-middle" />
           )}
         </div>
       )}
 
       {error && (
-        <p className="mt-3 border-l-2 border-seal bg-seal/5 px-3 py-2 text-sm text-seal">
+        <p className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
@@ -101,7 +99,7 @@ export function ReportPanel({ input }: { input: ReportInput }) {
       {done && (
         <button
           onClick={generate}
-          className="data mt-3 text-[11px] text-field hover:underline"
+          className="mt-3 text-[12px] font-medium text-primary"
         >
           다시 작성
         </button>

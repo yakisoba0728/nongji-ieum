@@ -3,12 +3,11 @@ import type { FarmProfile, ScenarioAnalysis } from "@/lib/scenario/types";
 import type { PolicyMatch } from "@/lib/policy/match";
 import type { SettlementScore } from "@/lib/settlement/score";
 import type { ReportInput } from "@/lib/report/types";
-import { formatManwon, formatPyeong, formatM2 } from "@/lib/format";
+import { formatManwon, formatPyeong } from "@/lib/format";
 import { ScenarioComparison } from "./ScenarioComparison";
 import { PolicyMatches } from "./PolicyMatches";
 import { SettlementCard } from "./SettlementCard";
 import { ReportPanel } from "./ReportPanel";
-import { RecommendSeal } from "./RecommendSeal";
 
 export interface SimResult {
   profile: FarmProfile;
@@ -20,9 +19,9 @@ export interface SimResult {
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line py-2 last:border-0">
-      <span className="text-[13px] text-ink-faint">{label}</span>
-      <span className="data text-sm font-medium text-ink">{value}</span>
+    <div className="flex items-center justify-between py-2.5">
+      <span className="text-[13px] text-faint">{label}</span>
+      <span className="num text-[14px] font-semibold text-ink">{value}</span>
     </div>
   );
 }
@@ -33,45 +32,33 @@ function ParcelInfoCard({ result, crops }: { result: SimResult; crops: Crop[] })
   const suitable = parcel?.suitableCropIds ?? [profile.cropId];
 
   return (
-    <div className="reg cadastral p-5">
-      <div className="flex items-baseline justify-between">
-        <h3 className="font-display text-lg font-bold text-ink">농지 기본정보</h3>
-        {parcel && (
-          <span className="data text-[11px] text-ink-faint">
-            PNU {parcel.id}
-          </span>
-        )}
-      </div>
-      <p className="mt-1 text-[12px] text-ink-faint">
+    <div className="rounded-2xl border border-line bg-surface p-5">
+      <h3 className="text-[15px] font-bold text-ink">농지 정보</h3>
+      <p className="mt-0.5 text-[12px] text-faint">
         {parcel ? parcel.address : "직접 입력"}
       </p>
-      <div className="mt-3">
+      <div className="mt-2 divide-y divide-line">
         <InfoRow label="지목" value={parcel?.jimok ?? "—"} />
-        <InfoRow
-          label="면적"
-          value={`${formatPyeong(analysis.areaPyeong)} · ${formatM2(profile.areaM2)}`}
-        />
+        <InfoRow label="면적" value={formatPyeong(analysis.areaPyeong)} />
         <InfoRow label="작목" value={analysis.crop.name} />
         <InfoRow label="농지 가치" value={formatManwon(analysis.landValueManwon)} />
       </div>
-      <div className="mt-4">
-        <p className="eyebrow mb-2">작목 적합도</p>
+      <div className="mt-3">
+        <p className="mb-2 text-[12px] font-semibold text-soft">추천 작목</p>
         <div className="flex flex-wrap gap-1.5">
           {suitable.map((id) => (
             <span
               key={id}
-              className={`rounded-[3px] border px-2 py-0.5 text-[12px] ${
+              className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${
                 id === profile.cropId
-                  ? "border-field bg-field text-surface"
-                  : "border-line bg-surface-sunk text-field"
+                  ? "bg-primary text-white"
+                  : "bg-primary-tint text-primary"
               }`}
             >
               {cropName(id)}
-              {id === profile.cropId ? " ✓" : ""}
             </span>
           ))}
         </div>
-        <p className="mt-2 text-[11px] text-ink-faint">출처 · {analysis.crop.source}</p>
       </div>
     </div>
   );
@@ -99,60 +86,44 @@ export function ResultDashboard({
   )!;
 
   return (
-    <div className="space-y-7">
-      <div className="flex items-end justify-between border-b border-line pb-3">
-        <div>
-          <p className="eyebrow">제3절 · 결과</p>
-          <h1 className="font-display mt-1 text-2xl font-bold text-ink">
-            농지 경영 판단서
-          </h1>
-        </div>
-        <button
-          onClick={onRestart}
-          className="data text-xs text-ink-faint underline-offset-4 hover:text-ink hover:underline"
-        >
-          처음부터 다시
-        </button>
+    <div className="space-y-4 px-4 pt-3 pb-10">
+      {/* 추천 */}
+      <div className="rounded-3xl bg-primary p-5 text-white shadow-[0_8px_28px_rgba(59,83,212,0.28)]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold">
+          ✦ AI 추천
+        </span>
+        <p className="mt-3 text-[13px] text-white/70">이 농가에 가장 합리적인 길</p>
+        <h2 className="mt-0.5 text-[28px] font-extrabold leading-tight">
+          {rec.label}
+        </h2>
+        <p className="num mt-1 text-[15px] font-medium text-white/90">
+          연 {formatManwon(rec.annualCashFlow)}
+          <span className="text-white/60"> · 리스크 {rec.riskLabel}</span>
+        </p>
+        <p className="mt-3 text-[13px] leading-relaxed text-white/85">
+          {result.analysis.recommendationReason}
+        </p>
       </div>
 
-      {/* 판단 결과 — 날인 */}
-      <div className="reg cadastral relative overflow-hidden p-5 sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="eyebrow text-seal">판단 결과</p>
-            <p className="mt-3 text-sm text-ink-soft">권고하는 길은</p>
-            <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-              {rec.label}
-            </h2>
-            <p className="data mt-2 text-lg text-field">
-              연 {formatManwon(rec.annualCashFlow)}
-              <span className="ml-2 text-sm text-ink-soft">
-                리스크 {rec.riskLabel}
-              </span>
-            </p>
-            <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-              {result.analysis.recommendationReason}
-            </p>
-          </div>
-          <div className="shrink-0 pt-1">
-            <RecommendSeal size={104} />
-          </div>
-        </div>
-      </div>
+      <ParcelInfoCard result={result} crops={crops} />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <ParcelInfoCard result={result} crops={crops} />
-        {result.settlement && (
-          <SettlementCard
-            settlement={result.settlement}
-            regionKey={result.profile.regionKey}
-          />
-        )}
-      </div>
+      {result.settlement && (
+        <SettlementCard
+          settlement={result.settlement}
+          regionKey={result.profile.regionKey}
+        />
+      )}
 
       <ScenarioComparison analysis={result.analysis} />
       <PolicyMatches matches={result.policies} />
       <ReportPanel input={reportInput} />
+
+      <button
+        onClick={onRestart}
+        className="w-full rounded-2xl border border-line bg-surface py-3.5 text-sm font-semibold text-soft transition active:bg-sunk"
+      >
+        다른 농지로 다시 해보기
+      </button>
     </div>
   );
 }

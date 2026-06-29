@@ -19,7 +19,7 @@ function regionKeyOf(p: Parcel) {
   return `${p.sido} ${p.sigungu}`;
 }
 
-export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
+export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
   const regions = useMemo(() => {
     const seen = new Map<string, string>();
     for (const p of parcels)
@@ -44,7 +44,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
     parcel?.landPricePerM2 ?? 30000,
   );
 
-  const submit = () => {
+  const submit = () =>
     onSubmit({
       age,
       hasSpouse,
@@ -56,43 +56,44 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
       landPricePerM2,
       regionKey,
     });
-  };
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <button
-        onClick={onBack}
-        className="data mb-3 text-xs text-ink-faint hover:text-ink"
-      >
-        ← 필지 다시 선택
-      </button>
-      <div className="reg cadastral p-5 sm:p-7">
-        <p className="eyebrow text-field">제2절 · 입력</p>
-        <h2 className="font-display mt-1 text-xl font-bold text-ink">
-          농가 경영 조사서
-        </h2>
-        <p className="mt-1 text-[12px] text-ink-faint">
-          {parcel ? `대상 필지 · ${parcel.address}` : "필지 없이 직접 입력"}
+    <>
+      <div className="px-4 pt-3 pb-32">
+        <p className="text-[13px] text-soft">
+          {parcel ? (
+            <>
+              <span className="font-medium text-ink">{parcel.sigungu}</span>{" "}
+              {parcel.address.split(" ").slice(2).join(" ")}
+            </>
+          ) : (
+            "농지 없이 직접 입력 중"
+          )}
         </p>
+        <h2 className="mt-1 text-[22px] font-extrabold text-ink">
+          농가 정보를 알려주세요
+        </h2>
 
-        <div className="mt-6 space-y-5">
-          <Field label="농가주 나이 (만)">
-            <div className="flex items-center gap-3">
-              <input
-                type="range"
-                min={25}
-                max={85}
-                value={age}
-                onChange={(e) => setAge(+e.target.value)}
-                className="h-1 flex-1 accent-field"
-              />
-              <span className="data w-14 text-right text-sm font-semibold text-field">
-                {age}세
-              </span>
-            </div>
-          </Field>
+        <div className="mt-5 space-y-4">
+          <Card>
+            <Field label="농가주 나이">
+              <div className="flex items-center gap-3">
+                <input
+                  type="range"
+                  min={25}
+                  max={85}
+                  value={age}
+                  onChange={(e) => setAge(+e.target.value)}
+                  className="h-1.5 flex-1 accent-primary"
+                />
+                <span className="num w-16 text-right text-[17px] font-bold text-primary">
+                  만 {age}
+                </span>
+              </div>
+            </Field>
+          </Card>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Card>
             <Field label="작목">
               <select
                 value={cropId}
@@ -106,25 +107,27 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
                 ))}
               </select>
             </Field>
-            <Field label={`농지 면적 (㎡) · ${formatPyeong(areaM2 / M2_PER_PYEONG)}`}>
-              <input
-                type="number"
-                min={100}
-                step={100}
-                value={areaM2}
-                onChange={(e) => setAreaM2(Math.max(100, +e.target.value))}
-                className="input data"
-              />
+            <Field label={`농지 면적 · ${formatPyeong(areaM2 / M2_PER_PYEONG)}`}>
+              <div className="relative">
+                <input
+                  type="number"
+                  min={100}
+                  step={100}
+                  value={areaM2}
+                  onChange={(e) => setAreaM2(Math.max(100, +e.target.value))}
+                  className="input num pr-12"
+                />
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-faint">
+                  ㎡
+                </span>
+              </div>
             </Field>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="지역">
               <select
                 value={regionKey}
                 onChange={(e) => setRegionKey(e.target.value)}
                 disabled={!!parcel}
-                className="input disabled:opacity-60"
+                className="input disabled:opacity-55"
               >
                 {regions.map((r) => (
                   <option key={r.key} value={r.key}>
@@ -142,50 +145,65 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
                 onChange={(e) =>
                   setLandPricePerM2(Math.max(1000, +e.target.value))
                 }
-                className="input data"
+                className="input num"
               />
             </Field>
-          </div>
+          </Card>
 
-          <Field label="자녀(후계자) 승계 의향">
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  ["yes", "있음"],
-                  ["unsure", "미정"],
-                  ["no", "없음"],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => setSuccessionIntent(val)}
-                  className={`rounded-[3px] border px-3 py-2 text-sm transition ${
-                    successionIntent === val
-                      ? "border-field bg-field/10 font-semibold text-field"
-                      : "border-line text-ink-soft hover:border-field/50"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </Field>
+          <Card>
+            <Field label="자녀(후계자) 승계 의향">
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    ["yes", "있어요"],
+                    ["unsure", "고민중"],
+                    ["no", "없어요"],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setSuccessionIntent(val)}
+                    className={`rounded-xl border py-2.5 text-sm font-medium transition ${
+                      successionIntent === val
+                        ? "border-primary bg-primary-tint text-primary"
+                        : "border-line text-soft active:bg-sunk"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </Field>
+          </Card>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Toggle label="배우자 동거" checked={hasSpouse} onChange={setHasSpouse} />
-            <Toggle label="자녀 있음" checked={hasChildren} onChange={setHasChildren} />
-            <Toggle label="부채 있음" checked={hasDebt} onChange={setHasDebt} />
-          </div>
+          <Card>
+            <SwitchRow label="배우자와 함께 농사" checked={hasSpouse} onChange={setHasSpouse} />
+            <Divider />
+            <SwitchRow label="자녀가 있어요" checked={hasChildren} onChange={setHasChildren} />
+            <Divider />
+            <SwitchRow label="농가 부채가 있어요" checked={hasDebt} onChange={setHasDebt} />
+          </Card>
         </div>
+      </div>
 
+      {/* 하단 고정 CTA */}
+      <div className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur-md">
         <button
           onClick={submit}
-          className="mt-7 w-full rounded-[3px] bg-field py-3 text-sm font-semibold text-surface transition hover:bg-field-bright"
+          className="w-full rounded-2xl bg-primary py-3.5 text-[15px] font-bold text-white transition active:bg-primary-press"
         >
-          네 갈래로 판단하기 →
+          네 갈래 비교 결과 보기
         </button>
       </div>
+    </>
+  );
+}
+
+function Card({ children }: { children: ReactNode }) {
+  return (
+    <div className="space-y-4 rounded-2xl border border-line bg-surface p-4">
+      {children}
     </div>
   );
 }
@@ -193,7 +211,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[12px] font-medium text-ink-soft">
+      <span className="mb-2 block text-[13px] font-semibold text-soft">
         {label}
       </span>
       {children}
@@ -201,7 +219,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Toggle({
+function Divider() {
+  return <div className="-mx-4 border-t border-line" />;
+}
+
+function SwitchRow({
   label,
   checked,
   onChange,
@@ -214,21 +236,17 @@ function Toggle({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`flex items-center justify-between rounded-[3px] border px-3 py-2 text-sm transition ${
-        checked
-          ? "border-field bg-field/10 text-field"
-          : "border-line text-ink-faint"
-      }`}
+      className="flex w-full items-center justify-between"
     >
-      <span className="font-medium">{label}</span>
+      <span className="text-[15px] text-ink">{label}</span>
       <span
-        className={`relative h-5 w-9 rounded-full transition ${
-          checked ? "bg-field" : "bg-line-strong"
+        className={`relative h-7 w-12 rounded-full transition-colors ${
+          checked ? "bg-primary" : "bg-line"
         }`}
       >
         <span
-          className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-surface transition-transform ${
-            checked ? "translate-x-4" : "translate-x-0"
+          className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${
+            checked ? "translate-x-5" : "translate-x-0"
           }`}
         />
       </span>

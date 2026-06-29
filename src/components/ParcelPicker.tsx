@@ -2,7 +2,7 @@
 
 import type { Parcel } from "@/lib/datasource/types";
 import { formatPyeong } from "@/lib/format";
-import { ParcelMap } from "./ParcelMap";
+import { KoreaMap } from "./KoreaMap";
 
 interface Props {
   parcels: Parcel[];
@@ -11,90 +11,114 @@ interface Props {
   onManual: () => void;
 }
 
-const jimokStyle: Record<string, string> = {
-  답: "border-field/40 bg-field/10 text-field",
-  전: "border-loam/40 bg-loam/10 text-loam",
-  과수원: "border-line bg-surface-sunk text-ink-soft",
-  기타: "border-line bg-surface-sunk text-ink-faint",
+const jimokChip: Record<string, string> = {
+  답: "bg-primary-tint text-primary",
+  전: "bg-accent-tint text-accent",
+  과수원: "bg-[#e2f3ec] text-ok",
+  기타: "bg-sunk text-soft",
 };
 
-export function ParcelPicker({ parcels, selectedId, onSelect, onManual }: Props) {
-  if (parcels.length === 0) {
-    return (
-      <div className="flex h-64 items-center justify-center text-sm text-ink-faint">
-        필지 데이터를 불러오는 중…
-      </div>
-    );
-  }
-
+function Chevron() {
   return (
-    <div>
-      <div className="mb-3.5 flex items-baseline justify-between border-b border-line pb-2">
-        <div>
-          <p className="eyebrow text-field">제1절</p>
-          <h2 className="font-display mt-0.5 text-lg font-bold text-ink">
-            필지 조회
-          </h2>
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="shrink-0 text-faint"
+      aria-hidden
+    >
+      <path
+        d="M9 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ParcelPicker({ parcels, selectedId, onSelect, onManual }: Props) {
+  return (
+    <div className="px-4 pt-3 pb-8">
+      <h2 className="text-[22px] font-extrabold leading-snug text-ink">
+        땅을 어떻게 이어갈지,
+        <br />한 화면에서 비교해요
+      </h2>
+      <p className="mt-2 text-[14px] leading-relaxed text-soft">
+        농지를 고르면 직접경작·임대·청년농승계·법인전환을 견줘 가장 합리적인 길을
+        알려드려요.
+      </p>
+
+      {parcels.length === 0 ? (
+        <div className="mt-4 flex h-72 items-center justify-center rounded-2xl border border-line bg-surface text-sm text-faint">
+          농지 정보를 불러오는 중…
         </div>
-        <span className="data text-[11px] text-ink-faint">
-          지도·목록에서 선택 · 향후 팜맵 연동
-        </span>
-      </div>
+      ) : (
+        <>
+          <div className="mt-4 rounded-2xl border border-line bg-sunk p-3">
+            <KoreaMap
+              parcels={parcels}
+              selectedId={selectedId}
+              onSelect={onSelect}
+            />
+          </div>
 
-      <div className="reg cadastral p-2">
-        <ParcelMap
-          parcels={parcels}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
-      </div>
+          <p className="mt-6 mb-2.5 text-[13px] font-semibold text-soft">
+            농지 선택
+            <span className="ml-1.5 font-normal text-faint">
+              {parcels.length}곳
+            </span>
+          </p>
 
-      <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-        {parcels.map((p) => {
-          const active = p.id === selectedId;
-          return (
-            <button
-              key={p.id}
-              onClick={() => onSelect(p)}
-              className={`reg p-4 text-left transition ${
-                active
-                  ? "border-seal ring-1 ring-seal/30"
-                  : "hover:border-field/50"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-ink">
-                  {p.sido.replace("특별자치도", "").replace("도", "")} {p.sigungu}
-                </span>
-                <span
-                  className={`data rounded-[3px] border px-1.5 py-0.5 text-[10px] ${jimokStyle[p.jimok]}`}
+          <div className="space-y-2.5">
+            {parcels.map((p) => {
+              const active = p.id === selectedId;
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => onSelect(p)}
+                  className={`flex w-full items-center gap-3 rounded-2xl border bg-surface p-4 text-left transition active:scale-[0.99] ${
+                    active
+                      ? "border-primary ring-2 ring-primary/15"
+                      : "border-line"
+                  }`}
                 >
-                  {p.jimok}
-                </span>
-              </div>
-              <p className="data mt-1 text-[10px] text-ink-faint">
-                PNU {p.id}
-              </p>
-              <p className="mt-1.5 text-[11px] leading-snug text-ink-faint">
-                {p.address}
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-2 text-[11px] text-ink-soft">
-                <span className="data">{formatPyeong(p.areaM2 / 3.3058)}</span>
-                <span className="data">
-                  시세 {(p.landPricePerM2 / 10000).toFixed(1)}만/㎡
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[15px] font-bold text-ink">
+                        {p.sido.replace("특별자치도", "").replace("도", "")}{" "}
+                        {p.sigungu}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${jimokChip[p.jimok]}`}
+                      >
+                        {p.jimok}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[12px] text-faint">
+                      {p.address}
+                    </p>
+                    <p className="num mt-1.5 text-[12px] text-soft">
+                      {formatPyeong(p.areaM2 / 3.3058)} · 시세{" "}
+                      {(p.landPricePerM2 / 10000).toFixed(1)}만원/㎡
+                    </p>
+                  </div>
+                  <Chevron />
+                </button>
+              );
+            })}
+          </div>
 
-      <button
-        onClick={onManual}
-        className="mt-3.5 w-full rounded-[3px] border border-dashed border-line-strong py-3 text-sm text-ink-faint transition hover:border-field/50 hover:text-field"
-      >
-        + 필지 없이 직접 입력
-      </button>
+          <button
+            onClick={onManual}
+            className="mt-3 w-full rounded-2xl border border-dashed border-line py-3.5 text-sm font-medium text-soft transition active:bg-sunk"
+          >
+            농지 없이 직접 입력할게요
+          </button>
+        </>
+      )}
     </div>
   );
 }

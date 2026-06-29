@@ -1,18 +1,50 @@
+import type { ReactNode } from "react";
 import type { ScenarioAnalysis, ScenarioResult } from "@/lib/scenario/types";
 import { formatManwon } from "@/lib/format";
 
 const riskColor: Record<string, string> = {
-  낮음: "text-field",
-  중간: "text-loam",
-  높음: "text-seal",
+  낮음: "text-ok",
+  중간: "text-warn",
+  높음: "text-danger",
 };
 
-// 시나리오를 한 글자 한자 코드로 — 대장 식별자처럼.
-const scenarioMark: Record<string, string> = {
-  direct: "耕",
-  lease: "貸",
-  succession: "承",
-  corporation: "法",
+const ICONS: Record<string, ReactNode> = {
+  direct: (
+    <path
+      d="M12 20v-7m0 0c0-2-1.5-3.5-4-3.5 0 2.2 1.8 3.5 4 3.5Zm0 0c0-2.4 1.6-4 4-4 0 2.4-1.8 4-4 4Z"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  lease: (
+    <path
+      d="M7 3.8h6.2L17 7.3V20a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 7 20zM13 3.8v3.8h4M9.6 12h4.8M9.6 15.3h4.8"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  succession: (
+    <path
+      d="M12 11.2a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2ZM5.9 19.6a6.1 6.1 0 0 1 12.2 0"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  corporation: (
+    <path
+      d="M6 20V6a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v14M6 20h12M6 20H4m11 0h3M9 9h1m3 0h1M9 13h1m3 0h1"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
 };
 
 function ScenarioCard({
@@ -24,50 +56,54 @@ function ScenarioCard({
   max: number;
   recommended: boolean;
 }) {
-  const pct = max > 0 ? Math.max(5, (r.annualCashFlow / max) * 100) : 0;
+  const pct = max > 0 ? Math.max(6, (r.annualCashFlow / max) * 100) : 0;
   return (
     <div
-      className={`reg relative p-4 ${
-        recommended ? "border-seal ring-1 ring-seal/30" : ""
+      className={`rounded-2xl border bg-surface p-3.5 ${
+        recommended ? "border-primary ring-1 ring-primary/20" : "border-line"
       }`}
     >
-      {recommended && (
-        <span className="data absolute -top-px right-3 -translate-y-1/2 bg-seal px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-surface">
-          권고
+      <div className="flex items-center justify-between">
+        <span
+          className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+            recommended ? "bg-primary text-white" : "bg-primary-tint text-primary"
+          }`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+            {ICONS[r.key]}
+          </svg>
         </span>
-      )}
-      <div className="flex items-center gap-2.5">
-        <span className="reg-sunk font-display flex h-8 w-8 items-center justify-center text-lg text-loam">
-          {scenarioMark[r.key]}
+        <span className={`text-[11px] font-semibold ${riskColor[r.riskLabel]}`}>
+          리스크 {r.riskLabel}
         </span>
-        <div className="flex flex-1 items-center justify-between">
-          <h3 className="text-sm font-semibold text-ink">{r.label}</h3>
-          <span className={`data text-[11px] ${riskColor[r.riskLabel]}`}>
-            ▪ {r.riskLabel}
+      </div>
+
+      <h3 className="mt-2.5 flex items-center gap-1 text-[14px] font-bold text-ink">
+        {r.label}
+        {recommended && (
+          <span className="rounded-full bg-primary px-1.5 py-px text-[9px] font-semibold text-white">
+            추천
           </span>
-        </div>
+        )}
+      </h3>
+      <p className="num mt-1 text-[18px] font-extrabold text-ink">
+        {formatManwon(r.annualCashFlow)}
+      </p>
+      <p className="text-[11px] text-faint">연 예상 현금흐름</p>
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sunk">
+        <div
+          className={`h-full rounded-full ${recommended ? "bg-primary" : "bg-primary/35"}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
 
-      <div className="mt-3.5">
-        <p className="eyebrow">연 예상 현금흐름</p>
-        <p className="data mt-0.5 text-xl font-semibold text-ink">
-          {formatManwon(r.annualCashFlow)}
-        </p>
-        <div className="mt-2 h-[5px] w-full overflow-hidden rounded-full bg-surface-sunk">
-          <div
-            className={`h-full ${recommended ? "bg-seal" : "bg-field/70"}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      </div>
+      <p className="mt-2.5 text-[12px] leading-relaxed text-soft">{r.summary}</p>
 
-      <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">{r.summary}</p>
-
-      <details className="group mt-2.5">
-        <summary className="data cursor-pointer list-none text-[11px] text-field hover:underline">
-          계산 근거 ▾
+      <details className="group mt-1.5">
+        <summary className="cursor-pointer list-none text-[11px] font-medium text-primary">
+          계산 근거
         </summary>
-        <ul className="mt-2 space-y-1 border-t border-line pt-2 text-[11px] leading-relaxed text-ink-faint">
+        <ul className="mt-1.5 space-y-1 border-t border-line pt-1.5 text-[11px] leading-relaxed text-faint">
           {r.notes.map((n, i) => (
             <li key={i}>· {n}</li>
           ))}
@@ -81,18 +117,8 @@ export function ScenarioComparison({ analysis }: { analysis: ScenarioAnalysis })
   const max = Math.max(...analysis.results.map((r) => r.annualCashFlow), 1);
   return (
     <section>
-      <div className="mb-3.5 flex items-baseline justify-between border-b border-line pb-2">
-        <div>
-          <p className="eyebrow text-field">제1절</p>
-          <h2 className="font-display mt-0.5 text-lg font-bold text-ink">
-            네 갈래 비교
-          </h2>
-        </div>
-        <span className="data text-[11px] text-ink-faint">
-          연 현금흐름 · 리스크 · 설명가능 추정
-        </span>
-      </div>
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <h2 className="mb-2.5 text-[15px] font-bold text-ink">네 갈래 비교</h2>
+      <div className="grid grid-cols-2 gap-2.5">
         {analysis.results.map((r) => (
           <ScenarioCard
             key={r.key}

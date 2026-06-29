@@ -6,7 +6,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   return parts.map((p, i) => {
     if (p.startsWith("**") && p.endsWith("**")) {
       return (
-        <strong key={`${keyPrefix}-${i}`} className="font-semibold text-field">
+        <strong key={`${keyPrefix}-${i}`} className="font-semibold text-primary">
           {p.slice(2, -2)}
         </strong>
       );
@@ -30,11 +30,11 @@ export function Markdown({ text }: { text: string }) {
     ));
     blocks.push(
       list.ordered ? (
-        <ol key={key++} className="list-decimal space-y-1 pl-5 text-[13px] text-ink-soft">
+        <ol key={key++} className="list-decimal space-y-1 pl-5 text-[13px] text-soft">
           {items}
         </ol>
       ) : (
-        <ul key={key++} className="list-disc space-y-1 pl-5 text-[13px] text-ink-soft">
+        <ul key={key++} className="list-disc space-y-1 pl-5 text-[13px] text-soft">
           {items}
         </ul>
       ),
@@ -51,10 +51,7 @@ export function Markdown({ text }: { text: string }) {
     if (line.startsWith("## ")) {
       flushList();
       blocks.push(
-        <h3
-          key={key++}
-          className="font-display mt-4 mb-1 text-[15px] font-bold text-ink"
-        >
+        <h3 key={key++} className="mt-4 mb-1 text-[15px] font-bold text-ink">
           {line.slice(3)}
         </h3>,
       );
@@ -63,7 +60,7 @@ export function Markdown({ text }: { text: string }) {
       blocks.push(
         <p
           key={key++}
-          className="mt-3 border-l-2 border-seal/50 bg-seal/5 px-3 py-2 text-[12px] text-ink-faint"
+          className="mt-3 rounded-lg border-l-[3px] border-accent bg-accent-tint px-3 py-2 text-[12px] text-soft"
         >
           {renderInline(line.slice(2), `bq-${key}`)}
         </p>,
@@ -83,7 +80,7 @@ export function Markdown({ text }: { text: string }) {
     } else {
       flushList();
       blocks.push(
-        <p key={key++} className="text-[13px] leading-relaxed text-ink-soft">
+        <p key={key++} className="text-[13px] leading-relaxed text-soft">
           {renderInline(line, `p-${key}`)}
         </p>,
       );

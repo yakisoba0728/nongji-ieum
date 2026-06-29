@@ -1,209 +1,147 @@
 @import "tailwindcss";
 
-/* ── 지적 판단서 디자인 토큰 ──────────────────────────────────────
-   주제: 한국 농지·세대교체·공공 토지기록(지적/대장).
-   들녘 녹색, 흙, 인주(印朱) 붉은색, 한지 바탕, 지적도 헤어라인. */
+/* ── 농지이음 · 모바일 앱 디자인 토큰 ──────────────────────────────
+   완전히 새 색감: 인디고 프라이머리 + 따뜻한 앰버 액센트, 화이트 카드. */
 :root {
-  --ground: #e6e9df; /* 한지/들녘 바탕 */
-  --surface: #f7f8f2; /* 대장 카드 면 */
-  --surface-sunk: #edf0e6; /* 음각 면 */
-  --ink: #1c241d; /* 송엽 먹빛 — 본문 */
-  --ink-soft: #525a4f; /* 부 본문 */
-  --ink-faint: #828a7c; /* 캡션 */
-  --field: #34563d; /* 들녘 녹색 — 주조 */
-  --field-bright: #406b4a;
-  --loam: #8f6234; /* 흙 — 보조 */
-  --seal: #b23a2c; /* 인주 붉은색 — 시그니처 */
-  --seal-deep: #97301f;
-  --line: #cdd1c3; /* 지적 헤어라인 */
-  --line-strong: #a7ac99;
-
-  --font-display: "Gowun Batang", "Apple SD Gothic Neo", serif;
-  --font-sans: "IBM Plex Sans KR", -apple-system, "Apple SD Gothic Neo",
-    sans-serif;
-  --font-mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace;
+  --app: #e6e9f2; /* 폰 바깥 배경 */
+  --canvas: #f5f6fa; /* 앱 화면 배경 */
+  --surface: #ffffff; /* 카드 */
+  --sunk: #eef1f8; /* 옅은 면/칩 */
+  --ink: #181c27; /* 본문 */
+  --soft: #5b6273; /* 보조 본문 */
+  --faint: #98a0b1; /* 캡션 */
+  --primary: #3b53d4; /* 프라이머리(인디고) */
+  --primary-press: #2d3fa8;
+  --primary-tint: #e9edfb;
+  --accent: #f5811e; /* 앰버 액센트 */
+  --accent-tint: #fdeed9;
+  --line: #e6e8f0;
+  --ok: #12a37a; /* 낮은 리스크/우수 */
+  --warn: #dd8a00; /* 중간 */
+  --danger: #e0454b; /* 높음/오류 */
 }
 
 @theme inline {
-  --color-ground: var(--ground);
+  --color-app: var(--app);
+  --color-canvas: var(--canvas);
   --color-surface: var(--surface);
-  --color-surface-sunk: var(--surface-sunk);
+  --color-sunk: var(--sunk);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-faint: var(--ink-faint);
-  --color-field: var(--field);
-  --color-field-bright: var(--field-bright);
-  --color-loam: var(--loam);
-  --color-seal: var(--seal);
-  --color-seal-deep: var(--seal-deep);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-press: var(--primary-press);
+  --color-primary-tint: var(--primary-tint);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --font-display: var(--font-display);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", sans-serif;
 }
 
 body {
-  background-color: var(--ground);
+  background: var(--app);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-weight: 400;
   -webkit-font-smoothing: antialiased;
-  /* 지적도 graph-paper 텍스처 (아주 옅게) */
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  background-position: -1px -1px;
-}
-
-/* 그리드가 너무 강하지 않도록 바탕에 한지 오버레이 */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: var(--ground);
-  opacity: 0.74;
-  z-index: -1;
-  pointer-events: none;
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--seal) 22%, transparent);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
-/* ── 타이포 역할 ── */
-.font-display {
-  font-family: var(--font-display);
+/* ── 모바일 앱 셸 ── */
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: var(--canvas);
+  position: relative;
 }
-.data {
-  font-family: var(--font-mono);
+@media (min-width: 520px) {
+  .app-shell {
+    box-shadow: 0 10px 60px rgba(22, 30, 62, 0.14);
+  }
+}
+
+/* 숫자 정렬 */
+.num {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
-.eyebrow {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.66rem;
-  font-weight: 500;
-  color: var(--ink-faint);
-}
-.hanja {
-  font-family: var(--font-display);
-  color: var(--loam);
-  letter-spacing: 0.06em;
-}
 
-/* ── 대장(레지스트리) 면 ── */
-.reg {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-}
-.reg-sunk {
-  background: var(--surface-sunk);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-}
-
-/* 모서리 지적 마크(코너 틱) */
-.cadastral {
-  position: relative;
-}
-.cadastral::before,
-.cadastral::after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: var(--line-strong);
-  border-style: solid;
-  pointer-events: none;
-}
-.cadastral::before {
-  top: 6px;
-  left: 6px;
-  border-width: 1px 0 0 1px;
-}
-.cadastral::after {
-  bottom: 6px;
-  right: 6px;
-  border-width: 0 1px 1px 0;
-}
-
-/* 폼 입력 */
+/* 입력 */
 .input {
   width: 100%;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   background: var(--surface);
-  border-radius: 2px;
-  padding: 0.6rem 0.7rem;
-  font-size: 0.95rem;
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  font-size: 1rem;
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: inherit;
 }
 .input:focus {
-  outline: 2px solid var(--field);
-  outline-offset: -1px;
-  border-color: var(--field);
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint);
 }
 select.input {
   appearance: none;
-  background-image: linear-gradient(
-      45deg,
-      transparent 50%,
-      var(--ink-soft) 50%
-    ),
-    linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%),
+    linear-gradient(135deg, var(--soft) 50%, transparent 50%);
   background-position:
-    calc(100% - 18px) 1.05rem,
-    calc(100% - 13px) 1.05rem;
+    calc(100% - 19px) 1.18rem,
+    calc(100% - 14px) 1.18rem;
   background-size:
     5px 5px,
     5px 5px;
   background-repeat: no-repeat;
 }
 
-/* ── 날인 도장(시그니처) ── */
-@keyframes seal-stamp {
-  0% {
-    transform: rotate(-7deg) scale(1.7);
+/* 화면 진입 모션 */
+@keyframes screen-in {
+  from {
     opacity: 0;
+    transform: translateY(8px);
   }
-  55% {
-    transform: rotate(-7deg) scale(0.92);
+  to {
     opacity: 1;
-  }
-  72% {
-    transform: rotate(-7deg) scale(1.04);
-  }
-  100% {
-    transform: rotate(-7deg) scale(1);
-    opacity: 0.92;
+    transform: translateY(0);
   }
 }
-.seal-stamp {
-  animation: seal-stamp 0.62s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+.screen-in {
+  animation: screen-in 0.32s cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+
+@keyframes map-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.35;
+  }
+  70% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.map-pulse {
+  transform-box: fill-box;
   transform-origin: center;
+  animation: map-pulse 1.8s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seal-stamp {
+  .screen-in,
+  .map-pulse {
     animation: none;
-    transform: rotate(-7deg);
-    opacity: 0.92;
   }
-  * {
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Leaflet 타일을 한지 톤에 맞게 살짝 가라앉힘 */
-.leaflet-container {
-  background: var(--surface-sunk) !important;
-  font-family: var(--font-sans) !important;
-}
-.leaflet-tile {
-  filter: saturate(0.82) brightness(1.02) contrast(0.96);
 }
