@@ -8,6 +8,7 @@ import { ScenarioComparison } from "./ScenarioComparison";
 import { PolicyMatches } from "./PolicyMatches";
 import { SettlementCard } from "./SettlementCard";
 import { ReportPanel } from "./ReportPanel";
+import { RecommendSeal } from "./RecommendSeal";
 
 export interface SimResult {
   profile: FarmProfile;
@@ -19,51 +20,50 @@ export interface SimResult {
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-dashed border-black/5 py-1.5 last:border-0">
-      <span className="text-[11px] text-foreground/50">{label}</span>
-      <span className="text-xs font-semibold text-foreground">{value}</span>
+    <div className="flex items-baseline justify-between gap-3 border-b border-line py-2 last:border-0">
+      <span className="text-[13px] text-ink-faint">{label}</span>
+      <span className="data text-sm font-medium text-ink">{value}</span>
     </div>
   );
 }
 
-function ParcelInfoCard({
-  result,
-  crops,
-}: {
-  result: SimResult;
-  crops: Crop[];
-}) {
+function ParcelInfoCard({ result, crops }: { result: SimResult; crops: Crop[] }) {
   const { parcel, analysis, profile } = result;
   const cropName = (id: string) => crops.find((c) => c.id === id)?.name ?? id;
   const suitable = parcel?.suitableCropIds ?? [profile.cropId];
 
   return (
-    <div className="rounded-xl border border-black/10 bg-card p-4 shadow-sm">
-      <h2 className="text-base font-bold text-foreground">농지 기본 정보</h2>
-      <p className="mt-0.5 text-[11px] text-foreground/50">
+    <div className="reg cadastral p-5">
+      <div className="flex items-baseline justify-between">
+        <h3 className="font-display text-lg font-bold text-ink">농지 기본정보</h3>
+        {parcel && (
+          <span className="data text-[11px] text-ink-faint">
+            PNU {parcel.id}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-[12px] text-ink-faint">
         {parcel ? parcel.address : "직접 입력"}
       </p>
-      <div className="mt-2">
+      <div className="mt-3">
         <InfoRow label="지목" value={parcel?.jimok ?? "—"} />
         <InfoRow
           label="면적"
-          value={`${formatPyeong(analysis.areaPyeong)} (${formatM2(profile.areaM2)})`}
+          value={`${formatPyeong(analysis.areaPyeong)} · ${formatM2(profile.areaM2)}`}
         />
         <InfoRow label="작목" value={analysis.crop.name} />
         <InfoRow label="농지 가치" value={formatManwon(analysis.landValueManwon)} />
       </div>
-      <div className="mt-3">
-        <p className="mb-1.5 text-[11px] font-semibold text-foreground/70">
-          작목 적합도
-        </p>
+      <div className="mt-4">
+        <p className="eyebrow mb-2">작목 적합도</p>
         <div className="flex flex-wrap gap-1.5">
           {suitable.map((id) => (
             <span
               key={id}
-              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              className={`rounded-[3px] border px-2 py-0.5 text-[12px] ${
                 id === profile.cropId
-                  ? "bg-brand text-white"
-                  : "bg-brand/10 text-brand-dark"
+                  ? "border-field bg-field text-surface"
+                  : "border-line bg-surface-sunk text-field"
               }`}
             >
               {cropName(id)}
@@ -71,9 +71,7 @@ function ParcelInfoCard({
             </span>
           ))}
         </div>
-        <p className="mt-1.5 text-[10px] text-foreground/40">
-          출처: {analysis.crop.source}
-        </p>
+        <p className="mt-2 text-[11px] text-ink-faint">출처 · {analysis.crop.source}</p>
       </div>
     </div>
   );
@@ -101,34 +99,48 @@ export function ResultDashboard({
   )!;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold text-foreground">시뮬레이션 결과</h1>
+    <div className="space-y-7">
+      <div className="flex items-end justify-between border-b border-line pb-3">
+        <div>
+          <p className="eyebrow">제3절 · 결과</p>
+          <h1 className="font-display mt-1 text-2xl font-bold text-ink">
+            농지 경영 판단서
+          </h1>
+        </div>
         <button
           onClick={onRestart}
-          className="text-xs font-medium text-foreground/50 hover:text-foreground"
+          className="data text-xs text-ink-faint underline-offset-4 hover:text-ink hover:underline"
         >
-          ↻ 처음부터 다시
+          처음부터 다시
         </button>
       </div>
 
-      {/* AI 추천 요약 히어로 */}
-      <div className="rounded-2xl bg-brand-dark p-5 text-white shadow-sm sm:p-6">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">
-          AI 추천 방향
-        </p>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-2xl font-extrabold">{rec.label}</span>
-          <span className="text-sm text-white/85">
-            연 {formatManwon(rec.annualCashFlow)} · 리스크 {rec.riskLabel}
-          </span>
+      {/* 판단 결과 — 날인 */}
+      <div className="reg cadastral relative overflow-hidden p-5 sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="eyebrow text-seal">판단 결과</p>
+            <p className="mt-3 text-sm text-ink-soft">권고하는 길은</p>
+            <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">
+              {rec.label}
+            </h2>
+            <p className="data mt-2 text-lg text-field">
+              연 {formatManwon(rec.annualCashFlow)}
+              <span className="ml-2 text-sm text-ink-soft">
+                리스크 {rec.riskLabel}
+              </span>
+            </p>
+            <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-ink-soft">
+              {result.analysis.recommendationReason}
+            </p>
+          </div>
+          <div className="shrink-0 pt-1">
+            <RecommendSeal size={104} />
+          </div>
         </div>
-        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-white/80">
-          {result.analysis.recommendationReason}
-        </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <ParcelInfoCard result={result} crops={crops} />
         {result.settlement && (
           <SettlementCard

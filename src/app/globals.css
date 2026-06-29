@@ -1,42 +1,209 @@
 @import "tailwindcss";
 
+/* ── 지적 판단서 디자인 토큰 ──────────────────────────────────────
+   주제: 한국 농지·세대교체·공공 토지기록(지적/대장).
+   들녘 녹색, 흙, 인주(印朱) 붉은색, 한지 바탕, 지적도 헤어라인. */
 :root {
-  --background: #f7f6f1;
-  --foreground: #1c2b22;
-  --card: #ffffff;
-  --brand: #2f7d52;
-  --brand-dark: #235f3e;
+  --ground: #e6e9df; /* 한지/들녘 바탕 */
+  --surface: #f7f8f2; /* 대장 카드 면 */
+  --surface-sunk: #edf0e6; /* 음각 면 */
+  --ink: #1c241d; /* 송엽 먹빛 — 본문 */
+  --ink-soft: #525a4f; /* 부 본문 */
+  --ink-faint: #828a7c; /* 캡션 */
+  --field: #34563d; /* 들녘 녹색 — 주조 */
+  --field-bright: #406b4a;
+  --loam: #8f6234; /* 흙 — 보조 */
+  --seal: #b23a2c; /* 인주 붉은색 — 시그니처 */
+  --seal-deep: #97301f;
+  --line: #cdd1c3; /* 지적 헤어라인 */
+  --line-strong: #a7ac99;
+
+  --font-display: "Gowun Batang", "Apple SD Gothic Neo", serif;
+  --font-sans: "IBM Plex Sans KR", -apple-system, "Apple SD Gothic Neo",
+    sans-serif;
+  --font-mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-brand: var(--brand);
-  --color-brand-dark: var(--brand-dark);
-  --font-sans: var(--font-geist-sans);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-field: var(--field);
+  --color-field-bright: var(--field-bright);
+  --color-loam: var(--loam);
+  --color-seal: var(--seal);
+  --color-seal-deep: var(--seal-deep);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family:
-    var(--font-geist-sans), -apple-system, BlinkMacSystemFont,
-    "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR",
-    sans-serif;
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
+  /* 지적도 graph-paper 텍스처 (아주 옅게) */
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
 }
 
+/* 그리드가 너무 강하지 않도록 바탕에 한지 오버레이 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--ground);
+  opacity: 0.74;
+  z-index: -1;
+  pointer-events: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--seal) 22%, transparent);
+}
+
+/* ── 타이포 역할 ── */
+.font-display {
+  font-family: var(--font-display);
+}
+.data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.hanja {
+  font-family: var(--font-display);
+  color: var(--loam);
+  letter-spacing: 0.06em;
+}
+
+/* ── 대장(레지스트리) 면 ── */
+.reg {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.reg-sunk {
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+/* 모서리 지적 마크(코너 틱) */
+.cadastral {
+  position: relative;
+}
+.cadastral::before,
+.cadastral::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--line-strong);
+  border-style: solid;
+  pointer-events: none;
+}
+.cadastral::before {
+  top: 6px;
+  left: 6px;
+  border-width: 1px 0 0 1px;
+}
+.cadastral::after {
+  bottom: 6px;
+  right: 6px;
+  border-width: 0 1px 1px 0;
+}
+
+/* 폼 입력 */
 .input {
   width: 100%;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: #fff;
-  padding: 0.5rem 0.7rem;
-  font-size: 0.875rem;
-  color: var(--foreground);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 2px;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 .input:focus {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--field);
   outline-offset: -1px;
+  border-color: var(--field);
+}
+select.input {
+  appearance: none;
+  background-image: linear-gradient(
+      45deg,
+      transparent 50%,
+      var(--ink-soft) 50%
+    ),
+    linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 1.05rem,
+    calc(100% - 13px) 1.05rem;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* ── 날인 도장(시그니처) ── */
+@keyframes seal-stamp {
+  0% {
+    transform: rotate(-7deg) scale(1.7);
+    opacity: 0;
+  }
+  55% {
+    transform: rotate(-7deg) scale(0.92);
+    opacity: 1;
+  }
+  72% {
+    transform: rotate(-7deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(-7deg) scale(1);
+    opacity: 0.92;
+  }
+}
+.seal-stamp {
+  animation: seal-stamp 0.62s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-stamp {
+    animation: none;
+    transform: rotate(-7deg);
+    opacity: 0.92;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Leaflet 타일을 한지 톤에 맞게 살짝 가라앉힘 */
+.leaflet-container {
+  background: var(--surface-sunk) !important;
+  font-family: var(--font-sans) !important;
+}
+.leaflet-tile {
+  filter: saturate(0.82) brightness(1.02) contrast(0.96);
 }

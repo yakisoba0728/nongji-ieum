@@ -1,14 +1,12 @@
 import React from "react";
 
-// 리포트가 사용하는 마크다운 부분집합(##, **bold**, -/숫자 목록, > 인용)만 렌더링.
-// 외부 의존성 없이 가볍게 처리한다.
-
+// 리포트가 쓰는 마크다운 부분집합(##, **bold**, -/숫자 목록, > 인용)만 렌더링.
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((p, i) => {
     if (p.startsWith("**") && p.endsWith("**")) {
       return (
-        <strong key={`${keyPrefix}-${i}`} className="font-semibold text-brand-dark">
+        <strong key={`${keyPrefix}-${i}`} className="font-semibold text-field">
           {p.slice(2, -2)}
         </strong>
       );
@@ -32,11 +30,11 @@ export function Markdown({ text }: { text: string }) {
     ));
     blocks.push(
       list.ordered ? (
-        <ol key={key++} className="list-decimal pl-5 space-y-1 text-sm text-foreground/80">
+        <ol key={key++} className="list-decimal space-y-1 pl-5 text-[13px] text-ink-soft">
           {items}
         </ol>
       ) : (
-        <ul key={key++} className="list-disc pl-5 space-y-1 text-sm text-foreground/80">
+        <ul key={key++} className="list-disc space-y-1 pl-5 text-[13px] text-ink-soft">
           {items}
         </ul>
       ),
@@ -53,7 +51,10 @@ export function Markdown({ text }: { text: string }) {
     if (line.startsWith("## ")) {
       flushList();
       blocks.push(
-        <h3 key={key++} className="mt-4 mb-1 text-base font-bold text-brand-dark">
+        <h3
+          key={key++}
+          className="font-display mt-4 mb-1 text-[15px] font-bold text-ink"
+        >
           {line.slice(3)}
         </h3>,
       );
@@ -62,7 +63,7 @@ export function Markdown({ text }: { text: string }) {
       blocks.push(
         <p
           key={key++}
-          className="mt-3 rounded-md border-l-4 border-brand/40 bg-brand/5 px-3 py-2 text-xs text-foreground/70"
+          className="mt-3 border-l-2 border-seal/50 bg-seal/5 px-3 py-2 text-[12px] text-ink-faint"
         >
           {renderInline(line.slice(2), `bq-${key}`)}
         </p>,
@@ -82,7 +83,7 @@ export function Markdown({ text }: { text: string }) {
     } else {
       flushList();
       blocks.push(
-        <p key={key++} className="text-sm leading-relaxed text-foreground/80">
+        <p key={key++} className="text-[13px] leading-relaxed text-ink-soft">
           {renderInline(line, `p-${key}`)}
         </p>,
       );

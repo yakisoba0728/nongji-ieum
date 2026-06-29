@@ -23,8 +23,11 @@ export function ReportPanel({ input }: { input: ReportInput }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       });
-      if (!res.ok || !res.body) throw new Error("리포트 생성 실패");
-      setSource((res.headers.get("x-report-source") as "llm" | "template") ?? "template");
+      if (!res.ok || !res.body) throw new Error("리포트 생성에 실패했습니다.");
+      setSource(
+        (res.headers.get("x-report-source") as "llm" | "template") ??
+          "template",
+      );
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let acc = "";
@@ -43,25 +46,23 @@ export function ReportPanel({ input }: { input: ReportInput }) {
   }
 
   return (
-    <section className="rounded-2xl border border-brand/30 bg-card p-5 shadow-sm">
-      <div className="flex items-center justify-between">
+    <section className="reg cadastral p-5 sm:p-6">
+      <div className="flex items-end justify-between border-b border-line pb-2">
         <div>
-          <h2 className="flex items-center gap-1.5 text-base font-bold text-foreground">
-            <span aria-hidden>💬</span> AI 상담 리포트
+          <p className="eyebrow text-field">제4절</p>
+          <h2 className="font-display mt-0.5 text-lg font-bold text-ink">
+            상담 소견
           </h2>
-          <p className="mt-0.5 text-[11px] text-foreground/50">
-            내 농가 상황에 맞는 경영·승계 방향 제안
-          </p>
         </div>
         {source && (
           <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            className={`data rounded-[3px] border px-1.5 py-0.5 text-[10px] ${
               source === "llm"
-                ? "bg-violet-100 text-violet-700"
-                : "bg-stone-100 text-stone-600"
+                ? "border-seal/40 bg-seal/10 text-seal"
+                : "border-line bg-surface-sunk text-ink-soft"
             }`}
           >
-            {source === "llm" ? "AI 생성" : "템플릿"}
+            {source === "llm" ? "AI 작성" : "표준 양식"}
           </span>
         )}
       </div>
@@ -69,30 +70,30 @@ export function ReportPanel({ input }: { input: ReportInput }) {
       {!text && !loading && (
         <button
           onClick={generate}
-          className="mt-4 w-full rounded-xl bg-brand-dark py-3 text-sm font-bold text-white transition hover:opacity-90"
+          className="mt-4 w-full rounded-[3px] bg-field py-3 text-sm font-semibold text-surface transition hover:bg-field-bright"
         >
-          내 농가 상황에 맞는 상담 리포트 생성하기
+          내 농가 상황에 맞는 소견 받기
         </button>
       )}
 
       {loading && !text && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-foreground/50">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
-          리포트를 작성하는 중...
+        <div className="mt-4 flex items-center gap-2 text-sm text-ink-faint">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-field" />
+          소견을 작성하는 중…
         </div>
       )}
 
       {text && (
-        <div className="mt-4 rounded-xl bg-background/60 p-4">
+        <div className="reg-sunk mt-4 p-4">
           <Markdown text={text} />
           {loading && (
-            <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-brand align-middle" />
+            <span className="ml-0.5 inline-block h-3.5 w-[2px] animate-pulse bg-field align-middle" />
           )}
         </div>
       )}
 
       {error && (
-        <p className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-600">
+        <p className="mt-3 border-l-2 border-seal bg-seal/5 px-3 py-2 text-sm text-seal">
           {error}
         </p>
       )}
@@ -100,9 +101,9 @@ export function ReportPanel({ input }: { input: ReportInput }) {
       {done && (
         <button
           onClick={generate}
-          className="mt-3 text-xs font-medium text-brand hover:underline"
+          className="data mt-3 text-[11px] text-field hover:underline"
         >
-          ↻ 다시 생성
+          다시 작성
         </button>
       )}
     </section>

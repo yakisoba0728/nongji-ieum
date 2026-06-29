@@ -11,8 +11,8 @@ interface Props {
   onSelect: (parcel: Parcel) => void;
 }
 
-const BRAND = "#2f7d52";
-const BRAND_SOFT = "#7bb094";
+const BRAND = "#34563d";
+const BRAND_SOFT = "#6f9079";
 
 function styleFor(active: boolean): LeafletNS.CircleMarkerOptions {
   return {
@@ -91,7 +91,7 @@ export function ParcelMap({ parcels, selectedId, onSelect }: Props) {
   return (
     <div
       ref={elRef}
-      className="h-[300px] w-full overflow-hidden rounded-xl border border-black/10 bg-emerald-50"
+      className="h-[300px] w-full overflow-hidden rounded-[2px] bg-surface-sunk"
       role="application"
       aria-label="필지 위치 지도"
     />

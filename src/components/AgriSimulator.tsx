@@ -52,7 +52,7 @@ export function AgriSimulator() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16">
+    <div className="mx-auto max-w-5xl px-5 pb-16">
       <Stepper step={step} />
 
       {step === "select" && (
@@ -90,32 +90,45 @@ export function AgriSimulator() {
 function Stepper({ step }: { step: Step }) {
   const activeIdx = STEPS.findIndex((s) => s.key === step);
   return (
-    <div className="mb-6 flex items-center justify-center gap-2">
-      {STEPS.map((s, i) => (
-        <div key={s.key} className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
-                i <= activeIdx
-                  ? "bg-brand text-white"
-                  : "bg-black/10 text-foreground/40"
-              }`}
-            >
-              {i + 1}
-            </span>
-            <span
-              className={`text-xs font-medium ${
-                i <= activeIdx ? "text-brand-dark" : "text-foreground/40"
-              }`}
-            >
-              {s.label}
-            </span>
-          </div>
-          {i < STEPS.length - 1 && (
-            <span className="h-px w-6 bg-black/15 sm:w-10" />
-          )}
-        </div>
-      ))}
+    <div className="mb-7">
+      <p className="eyebrow mb-2.5">조사 절차</p>
+      <div className="flex items-center gap-2 sm:gap-3">
+        {STEPS.map((s, i) => {
+          const active = i === activeIdx;
+          const done = i < activeIdx;
+          return (
+            <div key={s.key} className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`data flex h-7 w-7 items-center justify-center rounded-[3px] border text-xs font-semibold ${
+                    active
+                      ? "border-field bg-field text-surface"
+                      : done
+                        ? "border-field/50 bg-field/10 text-field"
+                        : "border-line text-ink-faint"
+                  }`}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span
+                  className={`text-[13px] ${
+                    active
+                      ? "font-semibold text-ink"
+                      : done
+                        ? "text-field"
+                        : "text-ink-faint"
+                  }`}
+                >
+                  {s.label}
+                </span>
+              </div>
+              {i < STEPS.length - 1 && (
+                <span className="h-px w-5 bg-line-strong sm:w-12" />
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,58 +1,65 @@
 import type { PolicyMatch } from "@/lib/policy/match";
 
 const typeStyle: Record<string, string> = {
-  보조금: "bg-emerald-100 text-emerald-700",
-  융자: "bg-sky-100 text-sky-700",
-  직불금: "bg-amber-100 text-amber-700",
-  연금: "bg-violet-100 text-violet-700",
-  농지지원: "bg-teal-100 text-teal-700",
+  보조금: "border-field/40 bg-field/10 text-field",
+  융자: "border-loam/40 bg-loam/10 text-loam",
+  직불금: "border-line bg-surface-sunk text-ink-soft",
+  연금: "border-seal/40 bg-seal/10 text-seal",
+  농지지원: "border-field/40 bg-field/10 text-field",
 };
 
 export function PolicyMatches({ matches }: { matches: PolicyMatch[] }) {
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-base font-bold text-foreground">정책자금 매칭</h2>
-        <span className="text-[11px] text-foreground/50">
-          {matches.length}건 매칭 · 나이·승계·부채 조건 기반
+      <div className="mb-3.5 flex items-baseline justify-between border-b border-line pb-2">
+        <div>
+          <p className="eyebrow text-field">제2절</p>
+          <h2 className="font-display mt-0.5 text-lg font-bold text-ink">
+            받을 수 있는 정책자금
+          </h2>
+        </div>
+        <span className="data text-[11px] text-ink-faint">
+          {String(matches.length).padStart(2, "0")}건 · 나이·승계·부채 기준
         </span>
       </div>
+
       {matches.length === 0 ? (
-        <p className="rounded-lg border border-black/10 bg-card p-4 text-sm text-foreground/60">
-          현재 입력 조건에 정확히 매칭되는 사업이 없습니다. 나이·승계 의향을
-          바꾸면 다른 사업이 매칭될 수 있어요.
+        <p className="reg p-5 text-sm text-ink-soft">
+          지금 입력한 조건에 딱 맞는 사업이 없습니다. 나이나 승계 의향을 바꾸면
+          다른 사업이 매칭됩니다.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {matches.map((m) => (
-            <div
-              key={m.policy.id}
-              className="rounded-xl border border-black/10 bg-card p-4 shadow-sm"
-            >
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {matches.map((m, idx) => (
+            <div key={m.policy.id} className="reg p-4">
               <div className="flex items-start justify-between gap-2">
-                <h3 className="text-sm font-bold text-foreground">
-                  {m.policy.name}
-                </h3>
+                <div className="flex items-baseline gap-2">
+                  <span className="data text-[11px] text-ink-faint">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="text-sm font-semibold text-ink">
+                    {m.policy.name}
+                  </h3>
+                </div>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    typeStyle[m.policy.benefitType] ?? "bg-black/10 text-foreground/70"
+                  className={`data shrink-0 rounded-[3px] border px-1.5 py-0.5 text-[10px] ${
+                    typeStyle[m.policy.benefitType] ??
+                    "border-line text-ink-soft"
                   }`}
                 >
                   {m.policy.benefitType}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] text-foreground/50">
-                {m.policy.agency}
-              </p>
-              <p className="mt-2 text-xs font-semibold text-brand-dark">
+              <p className="mt-1 text-[11px] text-ink-faint">{m.policy.agency}</p>
+              <p className="mt-2.5 text-[13px] font-semibold text-field">
                 {m.policy.benefit}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-foreground/70">
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
                 {m.policy.summary}
               </p>
-              <ul className="mt-2 space-y-0.5 border-t border-dashed border-black/10 pt-2">
+              <ul className="mt-2.5 space-y-1 border-t border-line pt-2">
                 {m.reasons.map((reason, i) => (
-                  <li key={i} className="text-[11px] text-emerald-700">
+                  <li key={i} className="text-[11px] text-field">
                     ✓ {reason}
                   </li>
                 ))}

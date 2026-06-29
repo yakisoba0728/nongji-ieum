@@ -22,7 +22,8 @@ function regionKeyOf(p: Parcel) {
 export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
   const regions = useMemo(() => {
     const seen = new Map<string, string>();
-    for (const p of parcels) seen.set(regionKeyOf(p), p.address.split(" ").slice(0, 2).join(" "));
+    for (const p of parcels)
+      seen.set(regionKeyOf(p), p.address.split(" ").slice(0, 2).join(" "));
     return [...seen.entries()].map(([key, label]) => ({ key, label }));
   }, [parcels]);
 
@@ -61,20 +62,20 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
     <div className="mx-auto max-w-2xl">
       <button
         onClick={onBack}
-        className="mb-3 text-xs font-medium text-foreground/50 hover:text-foreground"
+        className="data mb-3 text-xs text-ink-faint hover:text-ink"
       >
         ← 필지 다시 선택
       </button>
-      <div className="rounded-2xl border border-black/10 bg-card p-5 shadow-sm sm:p-6">
-        <h2 className="text-lg font-bold text-foreground">농가 정보 입력</h2>
-        <p className="mt-1 text-xs text-foreground/50">
-          {parcel
-            ? `선택 필지: ${parcel.address}`
-            : "필지 없이 직접 입력 모드입니다."}
+      <div className="reg cadastral p-5 sm:p-7">
+        <p className="eyebrow text-field">제2절 · 입력</p>
+        <h2 className="font-display mt-1 text-xl font-bold text-ink">
+          농가 경영 조사서
+        </h2>
+        <p className="mt-1 text-[12px] text-ink-faint">
+          {parcel ? `대상 필지 · ${parcel.address}` : "필지 없이 직접 입력"}
         </p>
 
-        <div className="mt-5 space-y-5">
-          {/* 나이 */}
+        <div className="mt-6 space-y-5">
           <Field label="농가주 나이 (만)">
             <div className="flex items-center gap-3">
               <input
@@ -83,15 +84,14 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
                 max={85}
                 value={age}
                 onChange={(e) => setAge(+e.target.value)}
-                className="flex-1 accent-brand"
+                className="h-1 flex-1 accent-field"
               />
-              <span className="w-14 text-right text-sm font-semibold text-brand-dark">
+              <span className="data w-14 text-right text-sm font-semibold text-field">
                 {age}세
               </span>
             </div>
           </Field>
 
-          {/* 작목 + 면적 */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="작목">
               <select
@@ -101,7 +101,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
               >
                 {crops.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} (10a당 {c.incomePer10a}만원)
+                    {c.name} · 10a당 {c.incomePer10a}만원
                   </option>
                 ))}
               </select>
@@ -113,12 +113,11 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
                 step={100}
                 value={areaM2}
                 onChange={(e) => setAreaM2(Math.max(100, +e.target.value))}
-                className="input"
+                className="input data"
               />
             </Field>
           </div>
 
-          {/* 지역 + 시세 */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="지역">
               <select
@@ -140,13 +139,14 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
                 min={1000}
                 step={1000}
                 value={landPricePerM2}
-                onChange={(e) => setLandPricePerM2(Math.max(1000, +e.target.value))}
-                className="input"
+                onChange={(e) =>
+                  setLandPricePerM2(Math.max(1000, +e.target.value))
+                }
+                className="input data"
               />
             </Field>
           </div>
 
-          {/* 자녀 승계 의향 */}
           <Field label="자녀(후계자) 승계 의향">
             <div className="grid grid-cols-3 gap-2">
               {(
@@ -160,10 +160,10 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
                   key={val}
                   type="button"
                   onClick={() => setSuccessionIntent(val)}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                  className={`rounded-[3px] border px-3 py-2 text-sm transition ${
                     successionIntent === val
-                      ? "border-brand bg-brand/10 text-brand-dark"
-                      : "border-black/10 text-foreground/60 hover:border-brand/40"
+                      ? "border-field bg-field/10 font-semibold text-field"
+                      : "border-line text-ink-soft hover:border-field/50"
                   }`}
                 >
                   {label}
@@ -172,7 +172,6 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
             </div>
           </Field>
 
-          {/* 토글들 */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Toggle label="배우자 동거" checked={hasSpouse} onChange={setHasSpouse} />
             <Toggle label="자녀 있음" checked={hasChildren} onChange={setHasChildren} />
@@ -182,9 +181,9 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
 
         <button
           onClick={submit}
-          className="mt-6 w-full rounded-xl bg-brand py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+          className="mt-7 w-full rounded-[3px] bg-field py-3 text-sm font-semibold text-surface transition hover:bg-field-bright"
         >
-          4가지 시나리오 분석하기 →
+          네 갈래로 판단하기 →
         </button>
       </div>
     </div>
@@ -194,7 +193,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit, onBack }: Props) {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold text-foreground/70">
+      <span className="mb-1.5 block text-[12px] font-medium text-ink-soft">
         {label}
       </span>
       {children}
@@ -215,20 +214,20 @@ function Toggle({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm transition ${
+      className={`flex items-center justify-between rounded-[3px] border px-3 py-2 text-sm transition ${
         checked
-          ? "border-brand bg-brand/10 text-brand-dark"
-          : "border-black/10 text-foreground/50"
+          ? "border-field bg-field/10 text-field"
+          : "border-line text-ink-faint"
       }`}
     >
       <span className="font-medium">{label}</span>
       <span
         className={`relative h-5 w-9 rounded-full transition ${
-          checked ? "bg-brand" : "bg-black/15"
+          checked ? "bg-field" : "bg-line-strong"
         }`}
       >
         <span
-          className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
+          className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-surface transition-transform ${
             checked ? "translate-x-4" : "translate-x-0"
           }`}
         />
