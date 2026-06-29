@@ -8,13 +8,14 @@ export const POLICIES: Policy[] = [
   {
     id: "young-farmer-settlement",
     name: "청년창업농 영농정착지원사업",
-    agency: "농림축산식품부 · 농지은행",
-    summary: "만 40세 미만 청년농에게 영농 정착 단계 생활안정 자금을 매월 지원",
+    agency: "농림축산식품부",
+    summary:
+      "만 18~40세 미만, 독립경영 3년 이하 청년농에게 영농 정착 생활안정 자금을 매월 지원",
     benefitType: "보조금",
-    benefit: "월 최대 110만원(1년차) · 최장 3년 지원",
+    benefit: "월 110·100·90만원(1·2·3년차) · 최장 3년",
     eligibility: { maxAge: 39 },
     relatedScenarios: ["succession", "direct"],
-    source: PORTAL,
+    source: "농림축산식품부 2025 청년농업인 영농정착지원사업 시행지침",
   },
   {
     id: "successor-farmer",
@@ -22,10 +23,10 @@ export const POLICIES: Policy[] = [
     agency: "농림축산식품부",
     summary: "만 18~50세 미만 후계농에게 농지·시설 마련 저리 융자 지원",
     benefitType: "융자",
-    benefit: "최대 5억원 · 연 1.5% 저리(융자)",
+    benefit: "최대 5억원 · 연 1.5% · 5년 거치 20년 상환(융자)",
     eligibility: { maxAge: 49 },
     relatedScenarios: ["succession", "corporation"],
-    source: PORTAL,
+    source: "농림축산식품부 2025 후계농업경영인 육성사업 시행지침",
   },
   {
     id: "young-farmer-land",
@@ -42,12 +43,13 @@ export const POLICIES: Policy[] = [
     id: "farmland-pension",
     name: "농지연금",
     agency: "한국농어촌공사 농지은행",
-    summary: "만 60세 이상 영농경력 5년 이상 농업인이 농지를 담보로 매월 연금 수령",
+    summary:
+      "만 60세 이상·영농경력 5년 이상이 농지를 담보로 매월 연금 수령. 담보 평가액은 개별공시지가 100% 또는 감정가 90% 기준 (예: 70세·평가액 1억원, 종신정액형 월 약 40만원)",
     benefitType: "연금",
-    benefit: "농지 가치 기반 월 연금 · 농지 계속 경작/임대 가능",
+    benefit: "종신 월연금 · 월 최대 300만원 · 농지 계속 경작/임대 가능",
     eligibility: { minAge: 60, forNoSuccessor: true },
     relatedScenarios: ["lease", "direct"],
-    source: PORTAL,
+    source: "한국농어촌공사 농지은행 농지연금 (fbo.or.kr)",
   },
   {
     id: "retirement-direct-payment",

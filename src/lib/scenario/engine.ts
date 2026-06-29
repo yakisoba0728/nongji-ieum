@@ -13,10 +13,15 @@ import type {
 
 const M2_PER_10A = 1000; // 10a = 1,000㎡
 const M2_PER_PYEONG = 3.3058;
-const LEASE_YIELD = 0.02; // 농지 임대수익률(연) 예시 가정: 토지가치의 2%
+// 농지 임대수익률(연): 통계청 논벼 생산비조사상 토지용역비(임대차료)가 총수입의
+// 약 32%(전국)~41%(전북)이고, 이를 농지가치로 환산하면 대략 1.5~2% 수준.
+// 이를 근거로 보수적 중간값 1.8%를 가정한다. (지목·지역별 실측 연동은 로드맵)
+const LEASE_YIELD = 0.018;
 const CORP_EFFICIENCY = 1.1; // 법인 규모·판로 효율 가정
 const CORP_FIXED_COST = 350; // 법인 운영(회계·세무·법인세) 연 고정비 가정(만원)
-const YOUNG_FARMER_SUBSIDY_YEAR = 110 * 12; // 청년농 정착지원금 1년차 연환산(만원)
+// 청년창업농 영농정착지원금(2025): 독립경영 1·2·3년차 월 110/100/90만원, 최장 3년.
+// 3년 합계 = (110+100+90)×12 = 3,600만원.
+const YOUNG_FARMER_SUBSIDY_3YR = (110 + 100 + 90) * 12; // 만원
 
 const won = (manwon: number) => `${Math.round(manwon).toLocaleString()}만원`;
 
@@ -121,7 +126,7 @@ export function computeScenarios(
           ? "승계 의향 불확실 → 가족 협의 또는 외부 청년농 매칭 병행"
           : "자녀 승계 의향 없음 → 농지은행 통한 외부 청년농 매칭 필요",
       youngEligible
-        ? `청년농 정착지원금 별도(1년차 연 ${won(YOUNG_FARMER_SUBSIDY_YEAR)} 한시 3년) 가능`
+        ? `청년농 정착지원금 별도: 월 110·100·90만원(1·2·3년차) · 3년 합계 약 ${won(YOUNG_FARMER_SUBSIDY_3YR)}`
         : "",
     ].filter(Boolean),
     summary: "농지를 청년농에게 넘겨 노동력을 회복하고 정책자금까지 연계",
