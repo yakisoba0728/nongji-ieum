@@ -43,7 +43,7 @@ export function SettlementCard({
                 style={{ width: `${b.value}%` }}
               />
             </div>
-            <p className="mt-1 text-[11px] text-faint">{b.note}</p>
+            <p className="mt-1 text-[12px] text-soft">{b.note}</p>
           </div>
         ))}
       </div>

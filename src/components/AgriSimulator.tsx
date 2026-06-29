@@ -171,7 +171,6 @@ export function AgriSimulator() {
             parcels={parcels}
             parcel={selectedParcel}
             onSubmit={runAnalysis}
-            onBack={back}
           />
         )}
 

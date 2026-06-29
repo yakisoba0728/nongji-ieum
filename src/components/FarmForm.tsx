@@ -3,14 +3,12 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { Crop, Parcel } from "@/lib/datasource/types";
 import type { FarmProfile } from "@/lib/scenario/types";
-import { formatPyeong } from "@/lib/format";
 
 interface Props {
   crops: Crop[];
   parcels: Parcel[];
   parcel: Parcel | null;
   onSubmit: (profile: FarmProfile) => void;
-  onBack: () => void;
 }
 
 const M2_PER_PYEONG = 3.3058;
@@ -18,6 +16,14 @@ const M2_PER_PYEONG = 3.3058;
 function regionKeyOf(p: Parcel) {
   return `${p.sido} ${p.sigungu}`;
 }
+
+// 평 단위 ↔ 엔진(㎡·원/㎡) 변환은 폼 경계에서만.
+const m2ToPyeong = (m2: number) => Math.round(m2 / M2_PER_PYEONG);
+const pyeongToM2 = (py: number) => Math.round(py * M2_PER_PYEONG);
+const m2priceToPyeongMan = (won: number) =>
+  Math.round((won * M2_PER_PYEONG) / 1000) / 10; // 평당 만원(소수1)
+const pyeongManToM2price = (man: number) =>
+  Math.round((man * 10000) / M2_PER_PYEONG);
 
 export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
   const regions = useMemo(() => {
@@ -36,13 +42,19 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
   const [cropId, setCropId] = useState(
     parcel?.currentCropId ?? parcel?.suitableCropIds[0] ?? crops[0]?.id ?? "",
   );
-  const [areaM2, setAreaM2] = useState(parcel?.areaM2 ?? 3300);
+  // 농가가 익숙한 평·평당 단위로 입력받는다.
+  const [areaPyeong, setAreaPyeong] = useState(
+    parcel ? m2ToPyeong(parcel.areaM2) : 1000,
+  );
+  const [pricePyeongMan, setPricePyeongMan] = useState(
+    parcel ? m2priceToPyeongMan(parcel.landPricePerM2) : 9.9,
+  );
   const [regionKey, setRegionKey] = useState(
     parcel ? regionKeyOf(parcel) : regions[0]?.key ?? "",
   );
-  const [landPricePerM2, setLandPricePerM2] = useState(
-    parcel?.landPricePerM2 ?? 30000,
-  );
+
+  const areaM2 = pyeongToM2(areaPyeong);
+  const landPricePerM2 = pyeongManToM2price(pricePyeongMan);
 
   const submit = () =>
     onSubmit({
@@ -60,10 +72,10 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
   return (
     <>
       <div className="px-4 pt-3 pb-32">
-        <p className="text-[13px] text-soft">
+        <p className="text-[14px] text-soft">
           {parcel ? (
             <>
-              <span className="font-medium text-ink">{parcel.sigungu}</span>{" "}
+              <span className="font-semibold text-ink">{parcel.sigungu}</span>{" "}
               {parcel.address.split(" ").slice(2).join(" ")}
             </>
           ) : (
@@ -84,9 +96,10 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
                   max={85}
                   value={age}
                   onChange={(e) => setAge(+e.target.value)}
+                  aria-label="농가주 나이"
                   className="h-1.5 flex-1 accent-primary"
                 />
-                <span className="num w-16 text-right text-[17px] font-bold text-primary">
+                <span className="num w-16 text-right text-[18px] font-bold text-primary">
                   만 {age}
                 </span>
               </div>
@@ -102,26 +115,54 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
               >
                 {crops.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} · 10a당 {c.incomePer10a}만원
+                    {c.name} · 300평당 {c.incomePer10a}만원
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label={`농지 면적 · ${formatPyeong(areaM2 / M2_PER_PYEONG)}`}>
+
+            <Field label="농지 면적">
               <div className="relative">
                 <input
                   type="number"
-                  min={100}
-                  step={100}
-                  value={areaM2}
-                  onChange={(e) => setAreaM2(Math.max(100, +e.target.value))}
-                  className="input num pr-12"
+                  min={50}
+                  step={50}
+                  value={areaPyeong}
+                  onChange={(e) => setAreaPyeong(Math.max(50, +e.target.value))}
+                  className="input num pr-14"
+                  aria-label="농지 면적(평)"
                 />
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-faint">
-                  ㎡
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[15px] text-soft">
+                  평
                 </span>
               </div>
+              <p className="num mt-1.5 text-[12px] text-faint">
+                약 {areaM2.toLocaleString()}㎡
+              </p>
             </Field>
+
+            <Field label="농지 시세 (평당)">
+              <div className="relative">
+                <input
+                  type="number"
+                  min={0.1}
+                  step={0.5}
+                  value={pricePyeongMan}
+                  onChange={(e) =>
+                    setPricePyeongMan(Math.max(0.1, +e.target.value))
+                  }
+                  className="input num pr-16"
+                  aria-label="농지 시세(평당 만원)"
+                />
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[15px] text-soft">
+                  만원
+                </span>
+              </div>
+              <p className="num mt-1.5 text-[12px] text-faint">
+                ㎡당 {landPricePerM2.toLocaleString()}원
+              </p>
+            </Field>
+
             <Field label="지역">
               <select
                 value={regionKey}
@@ -136,22 +177,10 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
                 ))}
               </select>
             </Field>
-            <Field label="농지 시세 (원/㎡)">
-              <input
-                type="number"
-                min={1000}
-                step={1000}
-                value={landPricePerM2}
-                onChange={(e) =>
-                  setLandPricePerM2(Math.max(1000, +e.target.value))
-                }
-                className="input num"
-              />
-            </Field>
           </Card>
 
           <Card>
-            <Field label="자녀(후계자) 승계 의향">
+            <Field label="자녀(후계자)에게 농지를 물려줄 생각이 있나요?">
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
@@ -164,7 +193,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
                     key={val}
                     type="button"
                     onClick={() => setSuccessionIntent(val)}
-                    className={`rounded-xl border py-2.5 text-sm font-medium transition ${
+                    className={`rounded-xl border py-3 text-[15px] font-medium transition ${
                       successionIntent === val
                         ? "border-primary bg-primary-tint text-primary"
                         : "border-line text-soft active:bg-sunk"
@@ -178,7 +207,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
           </Card>
 
           <Card>
-            <SwitchRow label="배우자와 함께 농사" checked={hasSpouse} onChange={setHasSpouse} />
+            <SwitchRow label="배우자와 함께 농사를 짓고 있어요" checked={hasSpouse} onChange={setHasSpouse} />
             <Divider />
             <SwitchRow label="자녀가 있어요" checked={hasChildren} onChange={setHasChildren} />
             <Divider />
@@ -191,7 +220,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
       <div className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur-md">
         <button
           onClick={submit}
-          className="w-full rounded-2xl bg-primary py-3.5 text-[15px] font-bold text-white transition active:bg-primary-press"
+          className="w-full rounded-2xl bg-primary py-4 text-[16px] font-bold text-white transition active:bg-primary-press"
         >
           네 갈래 비교 결과 보기
         </button>
@@ -211,7 +240,7 @@ function Card({ children }: { children: ReactNode }) {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-[13px] font-semibold text-soft">
+      <span className="mb-2 block text-[14px] font-semibold text-soft">
         {label}
       </span>
       {children}
@@ -236,11 +265,11 @@ function SwitchRow({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between"
+      className="flex w-full items-center justify-between gap-3 text-left"
     >
       <span className="text-[15px] text-ink">{label}</span>
       <span
-        className={`relative h-7 w-12 rounded-full transition-colors ${
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
           checked ? "bg-primary" : "bg-line"
         }`}
       >

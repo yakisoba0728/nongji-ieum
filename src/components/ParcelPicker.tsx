@@ -97,12 +97,12 @@ export function ParcelPicker({ parcels, selectedId, onSelect, onManual }: Props)
                         {p.jimok}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[12px] text-faint">
+                    <p className="mt-0.5 truncate text-[13px] text-soft">
                       {p.address}
                     </p>
-                    <p className="num mt-1.5 text-[12px] text-soft">
-                      {formatPyeong(p.areaM2 / 3.3058)} · 시세{" "}
-                      {(p.landPricePerM2 / 10000).toFixed(1)}만원/㎡
+                    <p className="num mt-1.5 text-[13px] text-soft">
+                      {formatPyeong(p.areaM2 / 3.3058)} · 평당{" "}
+                      {((p.landPricePerM2 * 3.3058) / 10000).toFixed(1)}만원
                     </p>
                   </div>
                   <Chevron />

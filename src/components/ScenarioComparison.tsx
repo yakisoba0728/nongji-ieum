@@ -86,10 +86,10 @@ function ScenarioCard({
           </span>
         )}
       </h3>
-      <p className="num mt-1 text-[18px] font-extrabold text-ink">
+      <p className="num mt-1 text-[19px] font-extrabold text-ink">
         {formatManwon(r.annualCashFlow)}
       </p>
-      <p className="text-[11px] text-faint">연 예상 현금흐름</p>
+      <p className="text-[12px] text-faint">연 예상 현금흐름</p>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sunk">
         <div
           className={`h-full rounded-full ${recommended ? "bg-primary" : "bg-primary/35"}`}
@@ -97,13 +97,13 @@ function ScenarioCard({
         />
       </div>
 
-      <p className="mt-2.5 text-[12px] leading-relaxed text-soft">{r.summary}</p>
+      <p className="mt-2.5 text-[13px] leading-relaxed text-soft">{r.summary}</p>
 
-      <details className="group mt-1.5">
-        <summary className="cursor-pointer list-none text-[11px] font-medium text-primary">
+      <details className="group mt-2">
+        <summary className="cursor-pointer list-none text-[12px] font-medium text-primary">
           계산 근거
         </summary>
-        <ul className="mt-1.5 space-y-1 border-t border-line pt-1.5 text-[11px] leading-relaxed text-faint">
+        <ul className="mt-1.5 space-y-1 border-t border-line pt-1.5 text-[12px] leading-relaxed text-soft">
           {r.notes.map((n, i) => (
             <li key={i}>· {n}</li>
           ))}
