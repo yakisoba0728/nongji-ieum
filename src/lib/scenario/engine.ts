@@ -25,6 +25,13 @@ const YOUNG_FARMER_SUBSIDY_3YR = (110 + 100 + 90) * 12; // 만원
 
 const won = (manwon: number) => `${Math.round(manwon).toLocaleString()}만원`;
 
+// 받침 유무에 따라 주격조사 이/가를 고른다 (자연스러운 한국어).
+function iGa(word: string): string {
+  const code = word.charCodeAt(word.length - 1);
+  if (code < 0xac00 || code > 0xd7a3) return "가";
+  return (code - 0xac00) % 28 === 0 ? "가" : "이";
+}
+
 /** 고령에 따른 노동 생산능력 계수 (작목 노동집약도 반영). */
 function laborCapacity(age: number, laborIntensity: number): number {
   if (age < 60) return 1;
@@ -163,18 +170,19 @@ export function computeScenarios(
   let recommended = results[0];
   for (const r of results) if (scoreOf(r) > scoreOf(recommended)) recommended = r;
 
+  // 농업인이 바로 이해할 수 있는 쉬운 말로 추천 이유를 적는다.
   const reasonParts: string[] = [];
   reasonParts.push(
-    `위험조정 연 가치가 가장 높은 안은 '${recommended.label}'(${won(recommended.annualCashFlow)}/년, 리스크 ${recommended.riskLabel})입니다.`,
+    `수입과 안정성을 함께 보면 '${recommended.label}'${iGa(recommended.label)} 가장 나아요. 한 해 약 ${won(recommended.annualCashFlow)} 정도가 예상되고, 위험은 '${recommended.riskLabel}' 수준이에요.`,
   );
   if (elderly && recommended.key !== "direct") {
     reasonParts.push(
-      "고령으로 직접경작 노동 부담이 커, 노동력을 회복하거나 안정 수입을 확보하는 방향이 합리적입니다.",
+      "연세를 생각하면 직접 농사는 몸이 힘들 수 있어, 노동 부담을 줄이거나 안정적인 수입을 확보하는 쪽이 좋아요.",
     );
   }
   if (profile.successionIntent === "no" && elderly) {
     reasonParts.push(
-      "자녀 승계 의향이 없으므로 농지연금·경영이양직불과 임대를 함께 검토할 수 있습니다.",
+      "물려줄 자녀가 없다면, 농지연금이나 농지은행 임대도 함께 알아보면 좋아요.",
     );
   }
 

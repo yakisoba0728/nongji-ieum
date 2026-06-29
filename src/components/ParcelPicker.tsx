@@ -65,12 +65,12 @@ export function ParcelPicker({ parcels, selectedId, onSelect, onManual }: Props)
             />
           </div>
 
-          <p className="mt-6 mb-2.5 text-[13px] font-semibold text-soft">
-            농지 선택
-            <span className="ml-1.5 font-normal text-faint">
-              {parcels.length}곳
-            </span>
-          </p>
+          <div className="mt-6 mb-2.5">
+            <p className="text-[16px] font-bold text-ink">농지를 선택하세요</p>
+            <p className="mt-0.5 text-[13px] text-faint">
+              지도나 아래 목록에서 농지를 눌러주세요 · {parcels.length}곳
+            </p>
+          </div>
 
           <div className="space-y-2.5">
             {parcels.map((p) => {

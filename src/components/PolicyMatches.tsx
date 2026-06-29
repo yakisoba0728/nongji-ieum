@@ -11,9 +11,10 @@ const typeChip: Record<string, string> = {
 export function PolicyMatches({ matches }: { matches: PolicyMatch[] }) {
   return (
     <section>
-      <h2 className="mb-2.5 flex items-baseline gap-1.5 text-[15px] font-bold text-ink">
+      <h2 className="mb-3 flex items-center gap-2 text-[16px] font-bold text-ink">
+        <span className="h-4 w-1 rounded-full bg-primary" />
         받을 수 있는 정책자금
-        <span className="num text-[13px] font-semibold text-primary">
+        <span className="num text-[14px] font-semibold text-primary">
           {matches.length}
         </span>
       </h2>

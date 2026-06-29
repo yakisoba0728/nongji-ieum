@@ -85,6 +85,9 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
         <h2 className="mt-1 text-[22px] font-extrabold text-ink">
           농가 정보를 알려주세요
         </h2>
+        <p className="mt-1.5 text-[14px] text-soft">
+          아는 만큼만 입력하시면 돼요.
+        </p>
 
         <div className="mt-5 space-y-4">
           <Card>
@@ -125,6 +128,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
               <div className="relative">
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={50}
                   step={50}
                   value={areaPyeong}
@@ -145,6 +149,7 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
               <div className="relative">
                 <input
                   type="number"
+                  inputMode="decimal"
                   min={0.1}
                   step={0.5}
                   value={pricePyeongMan}
@@ -158,8 +163,9 @@ export function FarmForm({ crops, parcels, parcel, onSubmit }: Props) {
                   만원
                 </span>
               </div>
-              <p className="num mt-1.5 text-[12px] text-faint">
-                ㎡당 {landPricePerM2.toLocaleString()}원
+              <p className="mt-1.5 text-[12px] text-faint">
+                <span className="num">㎡당 {landPricePerM2.toLocaleString()}원</span>{" "}
+                · 잘 모르면 그대로 두셔도 돼요
               </p>
             </Field>
 

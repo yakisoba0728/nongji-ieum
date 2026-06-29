@@ -117,7 +117,10 @@ export function ScenarioComparison({ analysis }: { analysis: ScenarioAnalysis })
   const max = Math.max(...analysis.results.map((r) => r.annualCashFlow), 1);
   return (
     <section>
-      <h2 className="mb-2.5 text-[15px] font-bold text-ink">네 갈래 비교</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-[16px] font-bold text-ink">
+        <span className="h-4 w-1 rounded-full bg-primary" />
+        네 갈래 비교
+      </h2>
       <div className="grid grid-cols-2 gap-2.5">
         {analysis.results.map((r) => (
           <ScenarioCard

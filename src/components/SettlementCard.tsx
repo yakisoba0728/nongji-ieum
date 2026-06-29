@@ -16,9 +16,11 @@ export function SettlementCard({
   return (
     <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-start justify-between">
-        <div>
+        <div className="pr-3">
           <h3 className="text-[15px] font-bold text-ink">정착 가능성</h3>
-          <p className="mt-0.5 text-[12px] text-faint">{regionKey}</p>
+          <p className="mt-0.5 text-[12px] text-soft">
+            {regionKey} · 청년농·귀농인이 들어와 살기 좋은 정도
+          </p>
         </div>
         <div className="text-right leading-none">
           <span className={`num text-[34px] font-extrabold ${gradeColor[settlement.grade]}`}>
