@@ -96,6 +96,10 @@ export function ResultDashboard({
     parcelAddress: result.parcel?.address,
   };
 
+  const rec = result.analysis.results.find(
+    (r) => r.key === result.analysis.recommendedKey,
+  )!;
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -106,6 +110,22 @@ export function ResultDashboard({
         >
           ↻ 처음부터 다시
         </button>
+      </div>
+
+      {/* AI 추천 요약 히어로 */}
+      <div className="rounded-2xl bg-brand-dark p-5 text-white shadow-sm sm:p-6">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">
+          AI 추천 방향
+        </p>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-2xl font-extrabold">{rec.label}</span>
+          <span className="text-sm text-white/85">
+            연 {formatManwon(rec.annualCashFlow)} · 리스크 {rec.riskLabel}
+          </span>
+        </div>
+        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-white/80">
+          {result.analysis.recommendationReason}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
