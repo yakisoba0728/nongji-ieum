@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 농지이음 (Nongji-ieum) — AI 농지·세대교체 시뮬레이터
 
-## Getting Started
+> 농지와 농가 정보를 입력하면 **직접경작·임대·청년농승계·법인전환** 네 갈래를
+> 예상소득·리스크·정책자금으로 견줘, 가장 합리적인 길을 알려주는 **농지 세대교체 의사결정 앱**입니다.
+>
+> 🔗 **라이브 데모 → https://ecoai-gamma.vercel.app** (모바일에서 앱 형태로 보입니다)
 
-First, run the development server:
+<p>
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black">
+  <img alt="React" src="https://img.shields.io/badge/React-19-149eca">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-38bdf8">
+  <img alt="Vercel" src="https://img.shields.io/badge/Deployed-Vercel-black">
+</p>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+제11회 농업·농촌 공공데이터+AI 활용 창업경진대회 출품작.
+
+---
+
+## 왜 만들었나
+
+- 농가 고령인구(65세 이상) 비율 **55.8%**, 경영주 **70세 이상이 50.8%** (통계청 2024 농림어업조사) — 농지를 누구에게 넘길지 막막한 농가가 늘고 있습니다.
+- 반대로 청년농은 12.4만 명(경영주의 1.2%)에 불과하고, 정부는 2027년까지 청년농 3만 명 육성을 추진 중입니다.
+- 기존 서비스는 매매·임대 정보를 **중개하거나 정책자금을 나열**하는 데 그칩니다.
+- 「농지이음」은 정보를 찾아주는 게 아니라 **선택을 돕습니다.** 흩어진 공공데이터를 하나의 비교표와 맞춤 상담으로 합성합니다.
+
+## 핵심 기능
+
+| 기능 | 설명 |
+|---|---|
+| 🗺️ **지도로 농지 선택** | 외국·외국어 표기 없는 **한국 전용 SVG 지도**(시도 경계 자체 투영). 탭하면 면적·지목·시세 자동 입력 |
+| 📝 **농가정보 입력** | 나이·작목(10종)·면적(평)·시세(평당)·지역·승계의향·배우자/자녀/부채. 농업인 친화 단위 |
+| ⚖️ **네 갈래 비교** | 직접경작·임대·청년농승계·법인전환의 연 현금흐름·리스크를 한눈에, **AI 추천 1안** 강조 |
+| 💰 **정책자금 자동 매칭** | 나이·승계·부채 조건으로 7개 사업 매칭 + 충족 근거 표시 |
+| 🏡 **정착 가능성 점수** | 빈집·생활인프라·농촌 기반시설 가중합(0~100) |
+| 💬 **맞춤 상담 소견** | 계산 결과를 LLM에 넘겨 자연어 조언 생성(스트리밍). 키 없으면 표준 양식으로 폴백 |
+| ☎️ **다음 단계 연결** | 농지은행 상담(1577-7770)·농업기술센터 안내 |
+
+## 화면 흐름
+
+```
+① 농지 선택        ② 농가 정보          ③ 경영 판단
+(한국 지도·목록) → (나이·작목·면적…) → (AI 추천 · 4시나리오 · 정책자금 · 정착점수 · 상담 소견)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## AI 활용 (정직한 범위)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **주 AI — 생성형 AI(LLM):** Vercel AI Gateway를 통한 Claude(`claude-sonnet-4-6`)로 **맞춤 상담 소견** 생성. 어렵고 흩어진 정책·통계·농지 데이터를 개인 상황에 맞춰 자연어로 번역.
+- **추천·의사결정 지원:** 4시나리오를 위험조정 가치로 비교·추천, 정책 자동 매칭 (현재 **설명가능한 규칙·공식 엔진**).
+- **데이터 분석·예측:** 작목 소득·농지가치·고령 노동보정 기반 추정. 소득·실거래 패널 데이터가 축적되면 **ML 회귀로 고도화**(로드맵).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> 과장 배제: 학습형 ML은 아직 없으며, 신뢰를 위해 **모든 수치에 근거를 노출**하고 **검증된 공개데이터**만 사용합니다.
 
-## Learn More
+## 공공데이터
 
-To learn more about Next.js, take a look at the following resources:
+| 출처 | 활용 | 현재 → 향후 |
+|---|---|---|
+| 팜맵 | 필지 위치·면적·지목·작목 | 예시 필지 → 팜맵 Open API 실시간 조회 |
+| 농촌진흥청 농산물소득조사(2024) | 작목 10a당 소득 | 실수치 10작목 → 농축산물소득정보 API로 51작목 |
+| 통계청 논벼 생산비조사(2024) | 벼 소득 | 실수치 반영 |
+| 농식품 공공데이터포털·농어촌알리미 | 정책자금·인프라 | 2025·2026 시행지침 검증 수치 → 사업공고 API |
+| 행정안전부 인구통계·농지 실거래가 | 지역·시세 보정 | 로드맵 |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**데이터 어댑터 구조**(`src/lib/datasource`)가 단일 인터페이스만 노출하므로, 위 Open API 구현체로 **화면·계산 로직 변경 없이 교체**됩니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 기술 스택
 
-## Deploy on Vercel
+- **Next.js 16** (App Router) · **React 19** · **TypeScript** · **Tailwind CSS v4**
+- **Vercel AI Gateway** + AI SDK v7 (LLM, 그레이스풀 폴백)
+- Pretendard 웹폰트 · 자체 SVG 한국 지도
+- **Vercel** 배포
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 아키텍처
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+입력(UI)  →  데이터 어댑터  →  계산 엔진        →  화면
+components/   lib/datasource/   lib/scenario/       ResultDashboard
+             (샘플 ↔ OpenAPI)   lib/policy/
+                                lib/settlement/
+                                lib/report/ + app/api/report (LLM 스트리밍)
+```
+
+## 프로젝트 구조
+
+```
+src/
+├─ app/
+│  ├─ page.tsx              # 앱 셸
+│  ├─ layout.tsx            # 폰트·메타
+│  └─ api/report/route.ts   # LLM 상담 소견(+템플릿 폴백)
+├─ components/              # AgriSimulator·KoreaMap·FarmForm·ScenarioComparison·PolicyMatches …
+└─ lib/
+   ├─ datasource/           # 어댑터 인터페이스 + 샘플 구현체
+   ├─ data/                 # 필지·작목·정책·인프라·한국 경계 데이터
+   ├─ scenario/engine.ts    # 4시나리오 소득·리스크(설명가능 공식)
+   ├─ policy/match.ts       # 정책 자동 매칭
+   ├─ settlement/score.ts   # 정착 가능성 점수
+   └─ report/               # 상담 소견 프롬프트·템플릿
+docs/                       # 설계 메모·기획서 작성본
+```
+
+## 로컬 실행
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # 프로덕션 빌드
+```
+
+### 환경변수 (선택)
+
+LLM 상담 소견을 **실제 AI로** 켜려면 `.env.local`에 추가하세요. 없으면 표준 양식(템플릿)으로 동작합니다.
+
+```bash
+AI_GATEWAY_API_KEY=...      # Vercel AI Gateway 키
+# REPORT_MODEL=anthropic/claude-sonnet-4-6   # (선택) 모델 변경
+```
+
+## 로드맵
+
+- [ ] 팜맵·농어촌알리미·농식품포털 **Open API 실시간 연동**
+- [ ] 농지 실거래가·행정안전부 인구통계 보정
+- [ ] 소득·리스크 **ML 회귀 모델**, 토양·기후 기반 작목 적합도
+- [ ] 농지연금 정식 계산(공시지가 입력 + 연령별 단가표)
+- [ ] 결과 저장·공유, 작목/지역 확대
+
+## 문서
+
+- [설계 메모](docs/superpowers/specs/2026-06-30-farm-succession-simulator-design.md)
+- [기획서 작성본](docs/제안서_작성본.md)
+
+## 고지
+
+공공데이터 기반 **의사결정 지원 시뮬레이션**입니다. 현재 일부 수치는 실제 공개 통계와 공공데이터 스키마를 모사한 **예시 데이터**이며, 실제 신청·계약 전 농지은행 등 전문기관 상담을 권장합니다.
